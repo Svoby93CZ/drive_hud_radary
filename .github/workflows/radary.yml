@@ -29,7 +29,8 @@ jobs:
       - name: Speed cameras from each country's OpenStreetMap extract, and the roads around them
         run: |
           for c in czech-republic slovakia poland austria; do
-            curl -sSfL --retry 3 -o $c.osm.pbf https://download.geofabrik.de/europe/$c-latest.osm.pbf
+            # Retry transient connection failures: run 16 failed with curl exit 7.
+          curl -sSfL --connect-timeout 20 --retry 5 --retry-all-errors --retry-delay 10 --retry-max-time 300 -o $c.osm.pbf https://download.geofabrik.de/europe/$c-latest.osm.pbf
             osmium tags-filter $c.osm.pbf n/highway=speed_camera r/type=enforcement -o $c.opl --overwrite
             # The roads a section's course follows and the camera on a road takes its direction from.
             python3 cameras.py --areas $c
