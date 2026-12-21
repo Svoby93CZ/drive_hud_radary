@@ -16,10 +16,16 @@ permissions:
 
 jobs:
   radary:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Pinned: ubuntu-latest now uses Ubuntu 26.04, whose Microsoft apt repo returns 403.
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
+      - name: Install osmium-tool
+        run: |
+          # Remove unused Microsoft apt sources first: their repo returns 403
+          # and breaks apt-get update before osmium-tool can be installed.
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/azure-cli.list
+          sudo apt-get update -q
+          sudo apt-get install -y -q osmium-tool
       - name: Speed cameras from each country's OpenStreetMap extract, and the roads around them
         run: |
           for c in czech-republic slovakia poland austria; do
